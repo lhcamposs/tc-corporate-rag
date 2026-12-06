@@ -26,7 +26,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/query")
 @Validated
-@Tag(name = "Consultas", description = "Busca semântica via RAG e busca lexical (baseline) sobre a base de conhecimento")
+@Tag(name = "Consultas", description = "Busca semântica via RAG e busca lexical sobre a base de conhecimento")
 public class QueryController {
 
     private final RagQueryService ragQueryService;
@@ -64,11 +64,11 @@ public class QueryController {
     }
 
     @Operation(
-            summary = "Busca lexical (baseline)",
-            description = "Busca por palavras-chave via full-text search do PostgreSQL (sem acento, stemming em português, ranqueada por relevância), usada como baseline de comparação com o RAG na Fase 4. Cada resultado traz o vectorId do chunk."
+            summary = "Busca lexical",
+            description = "Busca por palavras-chave via full-text search do PostgreSQL (sem acento, stemming em português, ranqueada por relevância). Cada resultado traz o vectorId do chunk, o mesmo usado nos bancos vetoriais."
     )
-    @GetMapping("/baseline")
-    public ResponseEntity<List<RecoveredSource>> consultarBaseline(
+    @GetMapping("/lexical")
+    public ResponseEntity<List<RecoveredSource>> consultarLexical(
             @RequestParam @NotBlank(message = "O termo de busca não pode estar vazio.") String termo) {
         return ResponseEntity.ok(lexicalSearchService.buscarPorTermo(termo));
     }

@@ -11,9 +11,8 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Baseline de comparação — objetivo específico (e) da proposta:
- * busca lexical (por palavras-chave), sem embeddings nem semântica.
- * Usada na Fase 4 para contrastar com a busca semântica + RAG.
+ * Busca lexical (por palavras-chave), sem embeddings nem semântica.
+ * Mecanismo de busca alternativo à busca vetorial, sobre os mesmos trechos.
  *
  * Implementada com o full-text search nativo do PostgreSQL, que é o que um
  * sistema relacional tradicional ofereceria na prática:
@@ -23,12 +22,11 @@ import java.util.List;
  *    natural ainda recuperam trechos (sem isso, AND exigiria todas as palavras);
  *  - ordenação por relevância com ts_rank (normalização por tamanho do texto).
  *
- * Observação para a monografia: ts_rank é uma função de ranqueamento por
- * frequência de termos, não é BM25. Descrever a baseline como "full-text
- * search do PostgreSQL (tsvector + ts_rank)".
+ * Observação: ts_rank é uma função de ranqueamento por frequência de termos,
+ * não é BM25.
  *
  * Cada resultado traz o vector_id do chunk, o MESMO ID usado no pgvector e no
- * ChromaDB, então os três métodos podem ser comparados contra um gabarito único.
+ * ChromaDB, o que permite rastrear um trecho entre os três mecanismos de busca.
  *
  * Pré-requisito no banco: extensão unaccent, configuração pt_unaccent, coluna
  * content_tsv e índice GIN (scripts/init-pgvector.sql ou

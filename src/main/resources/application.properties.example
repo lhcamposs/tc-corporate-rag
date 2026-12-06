@@ -37,12 +37,12 @@ spring.ai.vectorstore.chroma.initialize-schema=true
 # --- spring.ai.vectorstore.pgvector.* acima. ---
 spring.autoconfigure.exclude=org.springframework.ai.vectorstore.pgvector.autoconfigure.PgVectorStoreAutoConfiguration
 
-# --- Parametros da recuperacao (iguais nos dois bancos, para comparacao justa) ---
+# --- Parametros da recuperacao (iguais nos dois bancos) ---
 rag.top-k=4
 rag.similarity-threshold=0.0
 # Temperatura 0: geracao deterministica (mesma pergunta + mesmos trechos = mesma resposta)
 rag.temperatura=0.0
-# Prefixos de tarefa do nomic-embed-text (search_document:/search_query:). Ao mudar, rode POST /api/evaluation/reindex
+# Prefixos de tarefa do nomic-embed-text (search_document:/search_query:). Ao mudar, rode POST /api/documents/reindex
 rag.embedding.prefixos=true
 
 # --- Integracao com Docker Compose ---
@@ -57,5 +57,5 @@ spring.servlet.multipart.max-request-size=50MB
 
 server.port=8080
 
-# DEBUG mostra os prompts, mas distorce os tempos: use INFO durante as medicoes do experimento
+# DEBUG mostra os prompts, mas distorce os tempos: use INFO ao medir tempos
 logging.level.org.springframework.ai=INFO
