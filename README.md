@@ -69,6 +69,16 @@ Todas as propriedades também podem ser sobrescritas por variáveis de ambiente 
 
    A aplicação iniciará na porta **8080**.
 
+5. **(Opcional) Inicie o front-end React:**
+   Requer **Node.js 20+**. Em outro terminal:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+   Acesse **[http://localhost:5173](http://localhost:5173)**. O Vite encaminha as chamadas `/api` para o backend em `localhost:8080`, então não é preciso configurar CORS. A interface permite fazer perguntas (pgvector, ChromaDB ou os dois lado a lado), fazer busca lexical, enviar PDFs, ingerir a base relacional e reindexar.
+
 ## 📚 Documentação e Swagger UI
 
 Com a aplicação rodando, você pode acessar a interface interativa do Swagger para testar os endpoints sem necessidade do terminal:
