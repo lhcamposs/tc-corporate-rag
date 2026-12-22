@@ -8,7 +8,7 @@ CREATE
 EXTENSION IF NOT EXISTS vector;
 
 -- ---------------------------------------------------------------------
--- Busca lexical (baseline) com full-text search do PostgreSQL.
+-- Busca lexical com full-text search do PostgreSQL.
 -- Bancos já existentes: aplique db/migrations/002_baseline_lexical_fts.sql.
 -- ---------------------------------------------------------------------
 CREATE EXTENSION IF NOT EXISTS unaccent;
@@ -27,7 +27,7 @@ END IF;
 END
 $$;
 
--- Tabela para busca lexical (baseline).
+-- Tabela para busca lexical.
 -- UNIQUE (source_file, chunk_index) torna a ingestão idempotente: reingerir o mesmo
 -- arquivo atualiza as linhas (ON CONFLICT) em vez de duplicar.
 -- Para bancos já existentes, aplique db/migrations/001_ingestao_idempotente.sql.

@@ -44,7 +44,7 @@ public class RelationalIngestionService {
         // de TokenTextSplitter aqui, diferente dos PDFs (IngestionService).
         List<Document> identificados = IngestionSupport.comIdentidadeEstavel(documentos, FONTE, "relational");
 
-        // 3. Upsert nos bancos vetoriais e em document_chunk (baseline lexical), removendo
+        // 3. Upsert nos bancos vetoriais e em document_chunk (busca lexical), removendo
         // o que não existe mais na tabela. Se a tabela estiver vazia, o índice
         // dessa fonte também é esvaziado, e rodar de novo não muda nada (idempotente).
         IngestionSupport.sync(vectorStoreRegistry.all(), jdbcTemplate, FONTE, identificados);

@@ -20,7 +20,7 @@ import java.util.List;
  *
  * Além de salvar no VectorStore (para a busca semântica), também guarda os
  * chunks em texto puro numa tabela relacional (document_chunk) — é isso que
- * alimenta a busca lexical (baseline SQL LIKE) usada na Fase 4 de avaliação.
+ * alimenta a busca lexical (full-text search do PostgreSQL).
  *
  * A ingestão é idempotente: a identidade de um documento é o nome do arquivo.
  * Reenviar o mesmo PDF (ou uma versão atualizada dele) substitui os chunks

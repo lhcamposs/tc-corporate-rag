@@ -2,7 +2,7 @@
 
 Este repositório contém o protótipo de software desenvolvido para o Trabalho de Conclusão de Curso (TCC) intitulado **"Implementação de um Sistema de Busca Semântica e RAG para Bases de Conhecimento Corporativas"** no Instituto Federal Goiano - Campus Urutaí.
 
-O objetivo do projeto é comparar uma abordagem de **Busca Semântica usando RAG (Retrieval-Augmented Generation)** com modelos de linguagem contra uma **baseline de Busca Lexical (full-text search do PostgreSQL)** para extração de respostas em bases de conhecimento corporativas (documentos PDF e dados estruturados).
+O protótipo implementa um *pipeline* de **Busca Semântica e RAG (Retrieval-Augmented Generation)**, executado localmente e sem GPU, que responde a perguntas em linguagem natural sobre bases de conhecimento corporativas (documentos PDF e dados estruturados), citando os trechos usados. Os vetores são armazenados em dois bancos (PostgreSQL com pgvector e ChromaDB), e o sistema oferece também uma **busca lexical** (full-text search do PostgreSQL) sobre os mesmos trechos.
 
 ## 🛠️ Tecnologias Utilizadas
 * **Java 25** + **Spring Boot 4**
@@ -69,10 +69,6 @@ Todas as propriedades também podem ser sobrescritas por variáveis de ambiente 
 
    A aplicação iniciará na porta **8080**.
 
-## 🧪 Experimento (avaliação)
-
-O protocolo de avaliação da monografia é executado pelo script [`avaliacao/avaliar.py`](avaliacao/README.md), que usa os endpoints `/api/evaluation/*` (`retrieve`, `ceiling` e `chunks`): recuperação isolada nos três métodos (pgvector, ChromaDB e lexical), geração do teto com os trechos do gabarito e exportação dos trechos para anotação. A geração usa temperatura 0 (`rag.temperatura`), para que a mesma pergunta com os mesmos trechos produza sempre a mesma resposta.
-
 ## 📚 Documentação e Swagger UI
 
 Com a aplicação rodando, você pode acessar a interface interativa do Swagger para testar os endpoints sem necessidade do terminal:
@@ -85,7 +81,7 @@ Abaixo estão exemplos práticos de como interagir com as rotas principais da AP
 
 ### 1. Ingestão de Documento Corporativo (PDF)
 
-Endpoint responsável por receber um PDF, extrair o texto, dividir em chunks, gerar os embeddings e persistir no banco relacional (baseline lexical) e em **todos os bancos vetoriais disponíveis** (pgvector e ChromaDB), com os mesmos IDs, para que os dois armazenem exatamente o mesmo corpus. A ingestão é idempotente: reenviar o mesmo arquivo atualiza os dados em vez de duplicá-los.
+Endpoint responsável por receber um PDF, extrair o texto, dividir em chunks, gerar os embeddings e persistir no banco relacional (busca lexical) e em **todos os bancos vetoriais disponíveis** (pgvector e ChromaDB), com os mesmos IDs, para que os dois armazenem exatamente o mesmo corpus. A ingestão é idempotente: reenviar o mesmo arquivo atualiza os dados em vez de duplicá-los.
 
 ```bash
 curl --location 'http://localhost:8080/api/documents/upload' \
@@ -135,18 +131,26 @@ A resposta traz o texto gerado, as **fontes** (os trechos recuperados e enviados
 }
 ```
 
-O `vectorId` é o mesmo no pgvector, no ChromaDB e na baseline lexical, então os três métodos podem ser comparados contra um único gabarito. O `score` da busca vetorial é uma similaridade, e o da baseline é `ts_rank`: as escalas são diferentes e não devem ser comparadas diretamente. Um `store` inválido ou não habilitado retorna `400`.
+O `vectorId` é o mesmo no pgvector, no ChromaDB e na busca lexical, o que permite rastrear um trecho entre os três mecanismos. O `score` da busca vetorial é uma similaridade, e o da busca lexical é `ts_rank`: as escalas são diferentes e não devem ser comparadas diretamente. Um `store` inválido ou não habilitado retorna `400`.
 
-> **Verifique no primeiro uso do ChromaDB:** para a comparação ser justa, a coleção do Chroma precisa usar distância **cosseno**, como o pgvector (`COSINE_DISTANCE`). Confira a métrica da coleção criada pelo Spring AI no servidor do Chroma antes de coletar resultados.
+> **Verifique no primeiro uso do ChromaDB:** para que os dois bancos devolvam resultados consistentes, a coleção do Chroma precisa usar distância **cosseno**, como o pgvector (`COSINE_DISTANCE`). Confira a métrica da coleção criada pelo Spring AI no servidor do Chroma antes de coletar resultados.
 
-### 4. Busca Lexical (Baseline - Comparação)
+### 4. Busca Lexical
 
-Busca por palavras-chave usando o full-text search nativo do PostgreSQL (`tsvector` + `ts_rank`), servindo como baseline de avaliação para a métrica de comparação do TCC. Ignora acentos (`ferias` encontra "férias"), aplica stemming em português, descarta stopwords e devolve os trechos ordenados por relevância (até 10), cada um com o `vectorId` do chunk. Os termos são combinados com OR, então também aceita perguntas em linguagem natural.
+Busca por palavras-chave usando o full-text search nativo do PostgreSQL (`tsvector` + `ts_rank`). Ignora acentos (`ferias` encontra "férias"), aplica stemming em português, descarta stopwords e devolve os trechos ordenados por relevância (até 10), cada um com o `vectorId` do chunk. Os termos são combinados com OR, então também aceita perguntas em linguagem natural.
 
 > Em bancos criados antes desta versão, aplique as migrações de `db/migrations/` (001 a 004), uma vez, na ordem.
 
 ```bash
-curl --location 'http://localhost:8080/api/query/baseline?termo=ferias'
+curl --location 'http://localhost:8080/api/query/lexical?termo=ferias'
+```
+
+### 5. Reindexação dos Trechos
+
+Regera os vetores de todos os trechos já ingeridos, nos dois bancos vetoriais e com os mesmos IDs. Use depois de alterar a configuração do modelo de *embeddings*, como `rag.embedding.prefixos`. Não é necessário reenviar os documentos.
+
+```bash
+curl --location --request POST 'http://localhost:8080/api/documents/reindex'
 ```
 
 ---

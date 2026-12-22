@@ -64,14 +64,14 @@ class GlobalExceptionHandlerTest {
         ConstraintViolation<Object> v1 = mock(ConstraintViolation.class);
         when(v1.getMessage()).thenReturn("O termo de busca não pode estar vazio.");
         ConstraintViolationException ex = new ConstraintViolationException(Set.of(v1));
-        when(request.getDescription(false)).thenReturn("uri=/api/query/baseline");
+        when(request.getDescription(false)).thenReturn("uri=/api/query/lexical");
 
         ResponseEntity<ErrorResponse> response = handler.handleConstraintViolationException(ex, request);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertEquals("Validation Error", response.getBody().error());
         assertEquals("O termo de busca não pode estar vazio.", response.getBody().message());
-        assertEquals("/api/query/baseline", response.getBody().path());
+        assertEquals("/api/query/lexical", response.getBody().path());
     }
 
     @Test

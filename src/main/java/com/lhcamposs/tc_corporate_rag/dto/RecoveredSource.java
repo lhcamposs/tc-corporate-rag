@@ -20,7 +20,7 @@ public record RecoveredSource(
         @Schema(description = "Texto do trecho recuperado.")
         String trecho,
 
-        @Schema(description = "Relevância: similaridade (1 - distância cosseno) na busca vetorial; ts_rank na baseline lexical. "
+        @Schema(description = "Relevância: similaridade (1 - distância cosseno) na busca vetorial; ts_rank na busca lexical. "
                 + "As escalas são diferentes e não devem ser comparadas diretamente.", example = "0.83")
         Double score
 ) {

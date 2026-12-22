@@ -27,7 +27,7 @@ import java.util.UUID;
  *  2. A tabela lexical tem UNIQUE (source_file, chunk_index) e usa
  *     INSERT ... ON CONFLICT DO UPDATE. Ela guarda também o vector_id: o MESMO
  *     ID usado no pgvector e no ChromaDB, o que dá rastreio por chunk entre
- *     os três métodos de busca (gabarito único para a avaliação).
+ *     os três métodos de busca.
  *  3. Chunks que sobraram de uma versão anterior maior da fonte (ex.: o PDF
  *     encolheu) são removidos nos dois armazenamentos.
  *

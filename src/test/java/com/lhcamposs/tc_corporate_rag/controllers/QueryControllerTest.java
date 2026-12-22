@@ -105,19 +105,19 @@ class QueryControllerTest {
     }
 
     @Test
-    void consultarBaseline_DeveRetornar200ComResultados_QuandoTermoValido() throws Exception {
+    void consultarLexical_DeveRetornar200ComResultados_QuandoTermoValido() throws Exception {
         RecoveredSource source = new RecoveredSource("id1", "file.pdf", 0, "resultado 1", 0.9);
         when(lexicalSearchService.buscarPorTermo("ferias")).thenReturn(List.of(source));
 
-        mockMvc.perform(get("/api/query/baseline").param("termo", "ferias"))
+        mockMvc.perform(get("/api/query/lexical").param("termo", "ferias"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].trecho").value("resultado 1"));
     }
 
     @Test
-    void consultarBaseline_DeveRetornar400_QuandoTermoEstaEmBranco() throws Exception {
-        mockMvc.perform(get("/api/query/baseline").param("termo", "  "))
+    void consultarLexical_DeveRetornar400_QuandoTermoEstaEmBranco() throws Exception {
+        mockMvc.perform(get("/api/query/lexical").param("termo", "  "))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Validation Error"));
 
@@ -125,11 +125,11 @@ class QueryControllerTest {
     }
 
     @Test
-    void consultarBaseline_DeveRetornar500_QuandoFalhaNaBuscaLexical() throws Exception {
+    void consultarLexical_DeveRetornar500_QuandoFalhaNaBuscaLexical() throws Exception {
         when(lexicalSearchService.buscarPorTermo("ferias"))
                 .thenThrow(new LexicalSearchException("erro no banco", new RuntimeException()));
 
-        mockMvc.perform(get("/api/query/baseline").param("termo", "ferias"))
+        mockMvc.perform(get("/api/query/lexical").param("termo", "ferias"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.error").value("Lexical Search Error"));
     }

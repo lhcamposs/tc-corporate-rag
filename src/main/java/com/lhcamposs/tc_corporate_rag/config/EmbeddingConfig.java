@@ -10,8 +10,8 @@ import org.springframework.context.annotation.Primary;
 /**
  * Modelo de embeddings usado pelos dois bancos vetoriais. Com rag.embedding.prefixos=true
  * (padrão), aplica os prefixos de tarefa do nomic-embed-text; com false, usa o modelo
- * sem prefixo (configuração da primeira rodada do experimento).
- * Ao mudar a propriedade, é preciso regerar os vetores (POST /api/evaluation/reindex).
+ * sem prefixo (configuração padrão do Ollama e do Spring AI).
+ * Ao mudar a propriedade, é preciso regerar os vetores (POST /api/documents/reindex).
  */
 @Configuration
 public class EmbeddingConfig {
